@@ -1,0 +1,22 @@
+<?php
+require __DIR__ . '/../db/db.php';
+
+$data = json_decode(file_get_contents('php://input'), true);
+$id = intval($data['id'] ?? 0);
+
+if (!$id) {
+    echo json_encode(['success' => false, 'error' => 'Invalid ID']);
+    exit;
+}
+
+$stmt = $conn->prepare("DELETE FROM contacts WHERE id = ?");
+$stmt->bind_param("i", $id);
+
+if ($stmt->execute()) {
+    echo json_encode(['success' => true]);
+} else {
+    echo json_encode(['success' => false, 'error' => 'Delete failed']);
+}
+
+$stmt->close();
+$conn->close();
